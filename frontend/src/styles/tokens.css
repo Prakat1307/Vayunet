@@ -1,0 +1,288 @@
+/* =============================================================
+   VayuNet Design Tokens — CPCB AQI color scale + visual system
+   ============================================================= */
+
+/* Google Font: Inter */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  /* ---- AQI Category Colors (Official CPCB Scale) ---- */
+  --aqi-good: #009865;
+  --aqi-good-bg: #00986520;
+  --aqi-satisfactory: #93C572;
+  --aqi-satisfactory-bg: #93C57220;
+  --aqi-moderate: #E6C200;
+  --aqi-moderate-bg: #E6C20020;
+  --aqi-poor: #FF7E00;
+  --aqi-poor-bg: #FF7E0020;
+  --aqi-very-poor: #FF0000;
+  --aqi-very-poor-bg: #FF000020;
+  --aqi-severe: #7E0023;
+  --aqi-severe-bg: #7E002320;
+
+  /* ---- Dark Background Palette ---- */
+  --bg-primary: #0a0f1e;
+  --bg-secondary: #111827;
+  --bg-card: #161d2e;
+  --bg-card-hover: #1e2740;
+  --bg-glass: rgba(22, 29, 46, 0.85);
+  --bg-overlay: rgba(10, 15, 30, 0.92);
+
+  /* ---- Text Colors ---- */
+  --text-primary: #f0f4ff;
+  --text-secondary: #8b9cc7;
+  --text-muted: #5a6a8a;
+  --text-accent: #60a5fa;
+
+  /* ---- Borders ---- */
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-medium: rgba(255, 255, 255, 0.12);
+  --border-accent: rgba(96, 165, 250, 0.3);
+
+  /* ---- Accent Colors ---- */
+  --accent-blue: #3b82f6;
+  --accent-blue-light: #60a5fa;
+  --accent-cyan: #06b6d4;
+  --accent-purple: #8b5cf6;
+  --accent-glow: rgba(59, 130, 246, 0.15);
+
+  /* ---- Gradients ---- */
+  --gradient-hero: linear-gradient(135deg, #0a0f1e 0%, #111827 50%, #0d1a2e 100%);
+  --gradient-card: linear-gradient(145deg, #161d2e, #1a2234);
+  --gradient-accent: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  --gradient-good: linear-gradient(135deg, #009865, #00c47e);
+  --gradient-danger: linear-gradient(135deg, #FF0000, #7E0023);
+
+  /* ---- Shadows ---- */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 0, 0, 0.2);
+  --shadow-glow-blue: 0 0 20px rgba(59, 130, 246, 0.2);
+  --shadow-glow-red: 0 0 20px rgba(255, 0, 0, 0.15);
+
+  /* ---- Spacing ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ---- Border Radius ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* ---- Typography ---- */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* ---- Transitions ---- */
+  --transition-fast: 150ms ease;
+  --transition-smooth: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---- Z-index layers ---- */
+  --z-map: 1;
+  --z-panel: 10;
+  --z-header: 20;
+  --z-modal: 30;
+  --z-tooltip: 40;
+}
+
+/* =============================================================
+   Global Reset & Base
+   ============================================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =============================================================
+   AQI Utility Classes
+   ============================================================= */
+
+.aqi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.aqi-good      { background: var(--aqi-good-bg);      color: var(--aqi-good);      border: 1px solid var(--aqi-good); }
+.aqi-satisfactory { background: var(--aqi-satisfactory-bg); color: var(--aqi-satisfactory); border: 1px solid var(--aqi-satisfactory); }
+.aqi-moderate  { background: var(--aqi-moderate-bg);  color: var(--aqi-moderate);  border: 1px solid var(--aqi-moderate); }
+.aqi-poor      { background: var(--aqi-poor-bg);      color: var(--aqi-poor);      border: 1px solid var(--aqi-poor); }
+.aqi-very-poor { background: var(--aqi-very-poor-bg); color: var(--aqi-very-poor); border: 1px solid var(--aqi-very-poor); }
+.aqi-severe    { background: var(--aqi-severe-bg);    color: var(--aqi-severe);    border: 1px solid var(--aqi-severe); }
+
+/* =============================================================
+   Scrollbars
+   ============================================================= */
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* =============================================================
+   Animations
+   ============================================================= */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+/* Skeleton loading */
+.skeleton {
+  background: linear-gradient(90deg,
+    var(--bg-card) 0%,
+    var(--bg-card-hover) 50%,
+    var(--bg-card) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* Glassmorphism card */
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Live pulse dot */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: pulse-dot 2s ease-in-out infinite;
+  box-shadow: 0 0 6px #22c55e80;
+}
+
+/* Cached dot */
+.cached-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--aqi-moderate);
+  box-shadow: 0 0 6px #E6C20060;
+}
+
+/* =============================================================
+   Leaflet Map Override
+   ============================================================= */
+
+.leaflet-container {
+  background: #0d1a2e !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-medium) !important;
+}
+
+.leaflet-control-attribution {
+  background: var(--bg-overlay) !important;
+  color: var(--text-muted) !important;
+  font-size: 10px !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-medium) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.leaflet-popup-tip {
+  background: var(--bg-card) !important;
+}
+
+/* =============================================================
+   Recharts Override
+   ============================================================= */
+
+.recharts-cartesian-axis-tick-value {
+  fill: var(--text-muted) !important;
+  font-size: 11px !important;
+}
+
+.recharts-tooltip-wrapper {
+  z-index: var(--z-tooltip) !important;
+}
+
+/* =============================================================
+   Responsive
+   ============================================================= */
+
+@media (max-width: 768px) {
+  html, body { overflow: auto; }
+  #root { overflow: auto; }
+}

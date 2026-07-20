@@ -1,0 +1,175 @@
+/* AdvisoryPanel.css v2 */
+
+.advisory-panel {
+  display:flex;
+  flex-direction:column;
+  padding:16px;
+  overflow-y:auto;
+  gap:14px;
+  animation:fadeIn 0.2s ease;
+}
+
+/* Header */
+.ap-header {}
+.ap-title { font-size:14px; font-weight:700; color:var(--text-primary); letter-spacing:-0.2px; }
+.ap-subtitle { font-size:10px; color:var(--text-muted); margin-top:1px; }
+
+/* Language toggle */
+.lang-toggle {
+  display:flex;
+  gap:1px;
+  background:var(--border-subtle);
+  border-radius:var(--radius-sm);
+  overflow:hidden;
+  border:1px solid var(--border-default);
+}
+.lang-btn {
+  flex:1;
+  padding:5px 6px;
+  font-size:11px;
+  font-weight:600;
+  color:var(--text-muted);
+  background:var(--bg-card);
+  transition:all 0.12s;
+  text-align:center;
+}
+.lang-btn:hover:not(.active) { background:var(--bg-hover); color:var(--text-secondary); }
+.lang-btn.active {
+  background:var(--accent);
+  color:#080C10;
+}
+.lang-native { display:block; }
+
+/* Section label */
+.ap-section-label {
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  color:var(--text-muted);
+  font-weight:700;
+  display:block;
+  margin-bottom:6px;
+}
+
+/* Ward selector */
+.ward-selector { display:flex; flex-direction:column; }
+.ward-chips { display:flex; flex-wrap:wrap; gap:4px; }
+.ward-chip {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:var(--bg-elevated);
+  border:1px solid var(--border-default);
+  border-radius:var(--radius-sm);
+  padding:4px 9px;
+  transition:all 0.12s;
+}
+.ward-chip.active {
+  border-color:var(--accent-border);
+  background:var(--accent-dim);
+}
+.ward-chip:hover:not(.active) { border-color:var(--border-strong); background:var(--bg-hover); }
+.ward-chip-name { font-size:11px; color:var(--text-secondary); font-weight:500; }
+.ward-chip-aqi { font-size:12px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+
+/* Advisory card */
+.advisory-card {
+  padding:12px;
+  border:1px solid;
+  border-radius:var(--radius-md);
+}
+
+.ac-risk-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--border-subtle);
+}
+.ac-risk-icon { font-size:20px; }
+.ac-risk-label { font-size:12px; font-weight:700; letter-spacing:-0.1px; }
+.ac-ward-name { font-size:10px; color:var(--text-muted); margin-top:1px; }
+.ac-aqi-display { margin-left:auto; text-align:right; line-height:1; }
+.ac-aqi-val {
+  display:block;
+  font-size:32px;
+  font-weight:800;
+  letter-spacing:-1.5px;
+  font-family:'JetBrains Mono',monospace;
+}
+.ac-aqi-unit { font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; }
+
+.ac-forecast-alert {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:11px;
+  color:var(--text-secondary);
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border-subtle);
+  border-radius:var(--radius-sm);
+  padding:6px 9px;
+  margin-bottom:8px;
+}
+
+/* Context flags */
+.context-flags { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px; }
+.context-flag-chip {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  font-size:10px;
+  color:var(--text-secondary);
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border-subtle);
+  border-radius:3px;
+  padding:2px 7px;
+}
+
+/* Advisory text */
+.ac-advisory-text { margin-bottom:8px; }
+.ac-generating { display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:11px; }
+.ac-spinner {
+  width:14px; height:14px;
+  border:2px solid var(--border-default);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin 0.7s linear infinite;
+  flex-shrink:0;
+}
+.ac-error { color:#F87171; font-size:11px; }
+.ac-text { font-size:13px; line-height:1.7; color:var(--text-primary); }
+.regional-text { font-size:14px; line-height:1.9; }
+
+/* Grounding */
+.ac-grounding {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:9px;
+  color:var(--text-muted);
+  padding-top:8px;
+  border-top:1px solid var(--border-subtle);
+}
+.ac-grounding-icon { font-size:10px; }
+
+/* Ward summary */
+.ward-summary { display:flex; flex-direction:column; gap:1px; }
+.ward-row {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:6px 8px;
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  transition:background 0.1s;
+}
+.ward-row:hover,.ward-row.active { background:var(--bg-elevated); }
+.wr-indicator { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.wr-name { flex:1; font-size:11px; color:var(--text-secondary); }
+.wr-aqi { font-size:13px; font-weight:700; font-family:'JetBrains Mono',monospace; min-width:30px; text-align:right; }
+.wr-cat { font-size:9px; color:var(--text-muted); min-width:55px; text-align:right; }
+
+/* Skeleton */
+.ap-skeleton {}

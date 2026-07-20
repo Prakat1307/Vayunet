@@ -1,0 +1,120 @@
+.vn-dashboard {
+  padding: 32px;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.vn-dashboard-header h1 {
+  margin: 0;
+  font-size: 2rem;
+  color: var(--text-primary);
+}
+.vn-dashboard-header p {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+}
+
+.vn-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+.vn-kpi-card {
+  padding: 24px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.vn-kpi-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+.vn-kpi-content h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.vn-kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 4px 0;
+}
+.vn-kpi-value span {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.vn-kpi-trend {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.vn-kpi-trend.positive { color: #10B981; }
+.vn-kpi-trend.negative { color: #EF4444; }
+.vn-kpi-trend.warning { color: #EAB308; }
+
+.vn-dashboard-main {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+.vn-chart-placeholder, .vn-system-status {
+  padding: 24px;
+}
+.vn-chart-placeholder h3, .vn-system-status h3 {
+  margin: 0 0 24px;
+  font-size: 1.2rem;
+}
+.chart-bars {
+  height: 200px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.chart-bar {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease;
+}
+
+.status-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.status-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.status-list li span:last-child {
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: #10B981;
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.status-dot.green {
+  background: #10B981;
+  box-shadow: 0 0 10px #10B981;
+}

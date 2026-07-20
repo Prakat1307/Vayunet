@@ -1,0 +1,197 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ============================================================
+   VayuNet — Design System v2
+   Sharp, data-dense, professional. Built for judges.
+   ============================================================ */
+
+:root {
+  /* Spacing */
+  --space-1:4px; --space-2:8px; --space-3:12px;
+  --space-4:16px; --space-5:20px; --space-6:24px;
+
+  /* Radius — deliberately restrained */
+  --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --radius-full:9999px;
+
+  /* Backgrounds */
+  --bg-base:      #0A0C10;
+  --bg-surface:   #0E1218;
+  --bg-elevated:  #131820;
+  --bg-card:      #161D27;
+  --bg-hover:     rgba(255,255,255,0.035);
+  --bg-active:    rgba(56,189,248,0.08);
+  --bg-subtle:    rgba(255,255,255,0.02);
+
+  /* Text */
+  --text-primary:   #F0F4F8;
+  --text-secondary: #8899AA;
+  --text-muted:     #4A5566;
+  --text-disabled:  #2D3748;
+
+  /* Borders */
+  --border-subtle:  rgba(255,255,255,0.06);
+  --border-default: rgba(255,255,255,0.09);
+  --border-strong:  rgba(255,255,255,0.14);
+  --border-medium:  rgba(255,255,255,0.09);
+
+  /* AQI Scale — CPCB 6-band */
+  --aqi-good:         #10B981;
+  --aqi-satisfactory: #84CC16;
+  --aqi-moderate:     #EAB308;
+  --aqi-poor:         #F97316;
+  --aqi-very-poor:    #EF4444;
+  --aqi-severe:       #9F1239;
+
+  /* Brand accent */
+  --accent:        #38BDF8;
+  --accent-dim:    rgba(56,189,248,0.12);
+  --accent-border: rgba(56,189,248,0.22);
+
+  /* Legacy aliases (keeps AdvisoryPanel/ForecastPanel working) */
+  --font-sans:         'Inter', system-ui, sans-serif;
+  --font-mono:         'JetBrains Mono', monospace;
+  --font-main:         'Inter', system-ui, sans-serif;
+  --bg-main:           #0A0C10;
+  --bg-sidebar:        #0E1218;
+  --bg-glass:          rgba(14,18,24,0.96);
+  --bg-secondary:      #131820;
+  --bg-card-hover:     rgba(255,255,255,0.035);
+  --accent-blue:       #38BDF8;
+  --accent-glow:       rgba(56,189,248,0.08);
+  --accent-cyan:       #38BDF8;
+  --accent-green:      #10B981;
+  --accent-yellow:     #EAB308;
+  --accent-orange:     #F97316;
+  --accent-purple:     #A78BFA;
+  --border-color:      rgba(255,255,255,0.09);
+  --border-light:      rgba(255,255,255,0.06);
+  --shadow-sm:         0 1px 4px rgba(0,0,0,0.4);
+  --shadow-md:         0 4px 16px rgba(0,0,0,0.5);
+  --shadow-lg:         0 8px 32px rgba(0,0,0,0.6);
+  --gradient-accent:   linear-gradient(135deg,#38BDF8,#818CF8);
+  --transition-fast:   0.12s ease;
+  --transition-smooth: 0.2s ease;
+  --border-subtle:     rgba(255,255,255,0.06);
+  --bg-card:           #161D27;
+  --text-muted:        #4A5566;
+  --text-primary:      #F0F4F8;
+  --text-secondary:    #8899AA;
+}
+
+/* ============================================================
+   Reset
+   ============================================================ */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { font-size:16px; -webkit-text-size-adjust:100%; }
+body {
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg-base);
+  color:var(--text-primary);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.5;
+  overflow:hidden;
+}
+button { cursor:pointer; font-family:inherit; border:none; background:none; }
+input  { font-family:inherit; }
+
+/* ============================================================
+   Scrollbar — thin, minimal
+   ============================================================ */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:2px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.18); }
+
+/* ============================================================
+   AQI Color utility
+   ============================================================ */
+.aqi-good         { color:var(--aqi-good); }
+.aqi-satisfactory { color:var(--aqi-satisfactory); }
+.aqi-moderate     { color:var(--aqi-moderate); }
+.aqi-poor         { color:var(--aqi-poor); }
+.aqi-very-poor    { color:var(--aqi-very-poor); }
+.aqi-severe       { color:var(--aqi-severe); }
+
+/* ============================================================
+   Skeleton
+   ============================================================ */
+.skeleton {
+  background:linear-gradient(90deg,var(--bg-card) 25%,var(--bg-elevated) 50%,var(--bg-card) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.4s ease-in-out infinite;
+  border-radius:var(--radius-sm);
+}
+@keyframes shimmer {
+  0%   { background-position:200% 0; }
+  100% { background-position:-200% 0; }
+}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes fadeIn {
+  from { opacity:0; }
+  to   { opacity:1; }
+}
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes spin {
+  to { transform:rotate(360deg); }
+}
+@keyframes pulse-ring {
+  0%   { transform:scale(0.85); opacity:1; }
+  100% { transform:scale(2.2); opacity:0; }
+}
+.animate-in { animation:fadeInUp 0.2s ease both; }
+
+/* ============================================================
+   Glass card — used by panels
+   ============================================================ */
+.glass-card {
+  background:var(--bg-elevated);
+  border:1px solid var(--border-default);
+  border-radius:var(--radius-lg);
+}
+
+/* ============================================================
+   Leaflet overrides
+   ============================================================ */
+.leaflet-container {
+  background:#080B0F !important;
+  font-family:'Inter',sans-serif !important;
+}
+.leaflet-control-zoom {
+  border:1px solid var(--border-strong) !important;
+  box-shadow:none !important;
+  border-radius:var(--radius-md) !important;
+  overflow:hidden;
+}
+.leaflet-control-zoom a {
+  background:var(--bg-card) !important;
+  color:var(--text-secondary) !important;
+  border-color:var(--border-default) !important;
+  line-height:26px !important;
+  width:26px !important;
+  height:26px !important;
+  font-size:14px !important;
+}
+.leaflet-control-zoom a:hover { background:var(--bg-elevated) !important; color:var(--text-primary) !important; }
+.leaflet-popup-content-wrapper {
+  background:var(--bg-card) !important;
+  border:1px solid var(--border-strong) !important;
+  border-radius:var(--radius-lg) !important;
+  color:var(--text-primary) !important;
+  box-shadow:0 8px 32px rgba(0,0,0,0.6) !important;
+  padding:0 !important;
+}
+.leaflet-popup-content { margin:0 !important; }
+.leaflet-popup-tip-container { display:none; }
+.leaflet-popup-close-button {
+  color:var(--text-muted) !important;
+  top:8px !important; right:8px !important;
+  font-size:16px !important;
+  z-index:10;
+}

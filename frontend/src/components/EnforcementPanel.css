@@ -1,0 +1,227 @@
+/* EnforcementPanel.css */
+
+.enf-panel {
+  max-width: 900px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+/* Summary bar */
+.enf-summary-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.enf-summary-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1px solid;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Filter tabs */
+.enf-filter-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.enf-filter-btn {
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--border-medium);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.enf-filter-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.enf-filter-btn.active {
+  background: rgba(99,179,237,0.1);
+  border-color: rgba(99,179,237,0.3);
+  color: var(--accent-cyan);
+}
+
+/* Enforcement Card */
+.enf-list { display: flex; flex-direction: column; gap: 12px; }
+
+.enf-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: box-shadow var(--transition-fast);
+}
+
+.enf-card:hover { box-shadow: var(--shadow-sm); }
+.enf-card.expanded { box-shadow: var(--shadow-md); }
+
+.enf-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px 16px 10px;
+  cursor: pointer;
+  gap: 12px;
+}
+
+.enf-card-left { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+.enf-priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  align-self: flex-start;
+}
+
+.enf-station-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.enf-station-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.enf-card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.enf-aqi-val {
+  font-size: 24px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.enf-aqi-unit {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.enf-score {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.enf-expand-icon {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Source chips */
+.enf-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px 14px;
+}
+
+.enf-source-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid;
+  font-size: 11px;
+}
+
+.enf-source-label { font-weight: 500; }
+
+.enf-confidence {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-left: 2px;
+}
+
+/* Actions */
+.enf-actions {
+  border-top: 1px solid var(--border-color);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.enf-actions-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+
+.enf-action-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.enf-action-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(99,179,237,0.15);
+  color: var(--accent-cyan);
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.enf-disclaimer {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+/* Empty + Footer */
+.enf-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 40px;
+  font-size: 14px;
+}
+
+.enf-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
