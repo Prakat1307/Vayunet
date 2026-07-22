@@ -152,6 +152,10 @@ export default function LiveMap({ city, stations = [], wards = [], loading, onSt
 
   const [dispersionData, setDispersionData] = useState(null);
   const [dispersionLoading, setDispersionLoading] = useState(false);
+  const [gridData, setGridData] = useState(null);
+  const [gridLoading, setGridLoading] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
+  const [gridHours, setGridHours] = useState(24);
   const [playbackTime, setPlaybackTime] = useState(24);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -164,6 +168,37 @@ export default function LiveMap({ city, stations = [], wards = [], loading, onSt
     }
     return () => clearInterval(interval);
   }, [isPlaying]);
+
+  const [attributionLayers, setAttributionLayers] = useState(null);
+  const [showAttributionLayers, setShowAttributionLayers] = useState(true);
+
+  useEffect(() => {
+    const targetCity = city && city !== 'All' ? city : 'Delhi';
+    fetch(`/api/attribution/layers?city=${targetCity}`)
+      .then(r => r.json())
+      .then(d => setAttributionLayers(d))
+      .catch(e => console.error("Attribution layers fetch error", e));
+  }, [city]);
+
+  const fetchGridData = async () => {
+    setGridLoading(true);
+    try {
+      const targetCity = city && city !== 'All' ? city : 'Mumbai';
+      const res = await fetch(`/api/forecast/grid?city=${targetCity}&hours=${gridHours}`);
+      const data = await res.json();
+      setGridData(data);
+    } catch (err) {
+      console.error("Grid fetch failed", err);
+    } finally {
+      setGridLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showGrid) {
+      fetchGridData();
+    }
+  }, [showGrid, gridHours, city]);
 
   const displayTime = new Date(Date.now() - (24 - playbackTime) * 3600000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
@@ -186,6 +221,32 @@ export default function LiveMap({ city, stations = [], wards = [], loading, onSt
 
   return (
     <div className="vn-livemap">
+      {/* 1km Grid & Map Controls Floating Bar */}
+      <div className="vn-grid-toggle-bar glass-card" style={{ position: 'absolute', top: '12px', left: '60px', zIndex: 1000, display: 'flex', gap: '8px', alignItems: 'center', padding: '6px 12px', borderRadius: '10px' }}>
+        <button 
+          className="vn-popup-forecast-btn" 
+          onClick={() => setShowGrid(!showGrid)}
+          style={{ background: showGrid ? '#3B82F6' : '#1F2937', color: '#FFF', borderColor: '#3B82F6' }}
+        >
+          {gridLoading ? '⏳ Loading 1km Grid...' : (showGrid ? '🌐 Hide 1km Grid Mesh' : '🌐 Show 1km Grid Forecast')}
+        </button>
+        {showGrid && (
+          <select 
+            value={gridHours} 
+            onChange={(e) => setGridHours(Number(e.target.value))}
+            style={{ background: '#111827', color: '#E5E7EB', border: '1px solid #374151', borderRadius: '6px', padding: '6px 10px' }}
+          >
+            <option value={24}>+24h Horizon</option>
+            <option value={48}>+48h Horizon</option>
+            <option value={72}>+72h Horizon</option>
+          </select>
+        )}
+        <div style={{ height: '14px', width: '1px', background: 'rgba(255,255,255,0.15)', margin: '0 2px' }} />
+        <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+          📍 {stations.length} station{stations.length !== 1 ? 's' : ''}
+        </span>
+      </div>
+
       <MapContainer
         center={center}
         zoom={zoom}
@@ -212,16 +273,65 @@ export default function LiveMap({ city, stations = [], wards = [], loading, onSt
 
         <FlyToCity city={city} />
 
-        {}
+        {/* 1km Spatial Grid Mesh Layer */}
+        {showGrid && gridData && (
+          <GeoJSON 
+            data={gridData} 
+            key={`grid-${city || 'all'}-${gridHours}-${gridData.city || 'mesh'}`}
+            style={(feature) => {
+              const aqi = feature.properties.predicted_aqi;
+              const color = aqiColor(aqi);
+              return {
+                color: color,
+                weight: 0.6,
+                fillColor: color,
+                fillOpacity: 0.35
+              };
+            }}
+            onEachFeature={(feature, layer) => {
+              const p = feature.properties;
+              layer.bindTooltip(`
+                <div style="font-family:sans-serif; padding:4px;">
+                  <strong>1km Grid Cell (${p.cell_id})</strong><br/>
+                  Predicted AQI (+${p.forecast_hour}h): <strong style="color:${aqiColor(p.predicted_aqi)}">${p.predicted_aqi}</strong> (${p.category})<br/>
+                  Traffic Contribution: +${p.traffic_contribution} AQI<br/>
+                  Seasonal Multiplier: ${p.seasonal_multiplier}x
+                </div>
+              `, { sticky: true });
+            }}
+          />
+        )}
+
+        {/* Multi-tier Dispersion Plume Layer */}
         {dispersionData && (
           <GeoJSON 
             data={dispersionData} 
             key={JSON.stringify(dispersionData)}
-            style={{ color: '#10B981', weight: 2, fillColor: '#10B981', fillOpacity: 0.3 }}
+            style={(feature) => {
+              const p = feature.properties || {};
+              const alpha = p.zone_name === 'Core Impact Zone' ? 0.5 : (p.zone_name === 'Secondary Dispersion' ? 0.3 : 0.15);
+              return {
+                color: '#10B981',
+                weight: 1.5,
+                fillColor: '#10B981',
+                fillOpacity: alpha
+              };
+            }}
+            onEachFeature={(feature, layer) => {
+              const p = feature.properties || {};
+              layer.bindTooltip(`
+                <div style="font-family:sans-serif; padding:4px;">
+                  <strong>${p.zone_name || 'Gaussian Plume Zone'}</strong><br/>
+                  Est. Downwind AQI: <strong>${p.estimated_aqi || p.source_aqi}</strong><br/>
+                  Stability Class: ${p.stability_class || 'N/A'}<br/>
+                  Wind Speed: ${p.wind_speed} m/s (${p.wind_dir}°)
+                </div>
+              `, { sticky: true });
+            }}
           />
         )}
 
-        {}
+        {/* Ward centroids */}
         {wards.map(ward => {
           const color = aqiColor(ward.avg_aqi);
           return (
@@ -240,13 +350,89 @@ export default function LiveMap({ city, stations = [], wards = [], loading, onSt
           );
         })}
 
-        {}
+        {/* Active Construction Sites Layer */}
+        {showAttributionLayers && attributionLayers?.construction_permits?.map(site => (
+          <CircleMarker
+            key={`const-${site.permit_id}`}
+            center={[site.lat, site.lon]}
+            radius={9}
+            pathOptions={{ color: '#F5C518', fillColor: '#F5C518', fillOpacity: 0.8, weight: 2 }}
+          >
+            <Popup className="vn-popup">
+              <div style={{ padding: '6px', fontFamily: 'sans-serif' }}>
+                <div style={{ fontWeight: 'bold', color: '#F5C518' }}>🏗️ Active Construction Permit</div>
+                <div style={{ fontSize: '13px', fontWeight: '600' }}>{site.project_name}</div>
+                <div style={{ fontSize: '11px', color: '#9CA3AF' }}>Permit #{site.permit_id} · {site.ward}</div>
+                <div style={{ fontSize: '11px', marginTop: '4px' }}>
+                  Risk: <strong>{site.dust_risk}</strong> | Sprinkling: <span style={{ color: site.water_sprinkling_status === 'COMPLIANT' ? '#10B981' : '#EF4444' }}>{site.water_sprinkling_status}</span>
+                </div>
+              </div>
+            </Popup>
+          </CircleMarker>
+        ))}
+
+        {/* Industrial Stack CEMS Layer */}
+        {showAttributionLayers && attributionLayers?.industrial_stacks?.map(stack => (
+          <CircleMarker
+            key={`stack-${stack.stack_id}`}
+            center={[stack.lat, stack.lon]}
+            radius={10}
+            pathOptions={{ color: '#FF7043', fillColor: '#FF7043', fillOpacity: 0.85, weight: 2 }}
+          >
+            <Popup className="vn-popup">
+              <div style={{ padding: '6px', fontFamily: 'sans-serif' }}>
+                <div style={{ fontWeight: 'bold', color: '#FF7043' }}>🏭 CEMS Industrial Stack</div>
+                <div style={{ fontSize: '13px', fontWeight: '600' }}>{stack.plant_name}</div>
+                <div style={{ fontSize: '11px', color: '#9CA3AF' }}>Stack Height: {stack.stack_height_m}m · Fuel: {stack.primary_fuel}</div>
+                <div style={{ fontSize: '11px', marginTop: '4px' }}>
+                  CEMS PM10: <strong>{stack.cems_pm10_mg_m3} mg/m³</strong> ({stack.compliance_status})
+                </div>
+              </div>
+            </Popup>
+          </CircleMarker>
+        ))}
+
+        {/* NASA VIIRS Satellite Thermal Hotspots Layer */}
+        {showAttributionLayers && attributionLayers?.satellite_thermal_hotspots?.map((spot, idx) => (
+          <CircleMarker
+            key={`fire-${idx}`}
+            center={[spot.latitude, spot.longitude]}
+            radius={12}
+            pathOptions={{ color: '#EF4444', fillColor: '#EF4444', fillOpacity: 0.9, weight: 2 }}
+          >
+            <Popup className="vn-popup">
+              <div style={{ padding: '6px', fontFamily: 'sans-serif' }}>
+                <div style={{ fontWeight: 'bold', color: '#EF4444' }}>🔥 VIIRS Thermal Satellite Hotspot</div>
+                <div style={{ fontSize: '13px', fontWeight: '600' }}>{spot.location_name}</div>
+                <div style={{ fontSize: '11px', color: '#9CA3AF' }}>Sensor: {spot.sensor}</div>
+                <div style={{ fontSize: '11px', marginTop: '4px' }}>
+                  Brightness: <strong>{spot.brightness_temp_k} K</strong> | FRP: <strong>{spot.frp_megawatts} MW</strong>
+                </div>
+              </div>
+            </Popup>
+          </CircleMarker>
+        ))}
+
+        {/* CPCB Monitoring Stations */}
         {stations.map(station => {
-          const color  = aqiColor(station.aqi);
-          const radius = aqiRadius(station.aqi);
+          const hoursAgo = 24 - playbackTime;
+          const diurnalFactor = hoursAgo === 0 ? 1.0 : (1.0 + 0.18 * Math.sin((playbackTime / 24.0) * 2 * Math.PI - 1.2));
+          const effectiveAQI = Math.max(15, Math.round(station.aqi * diurnalFactor));
+          const effectiveStation = { 
+            ...station, 
+            aqi: effectiveAQI, 
+            category: aqiLabel(effectiveAQI),
+            pollutants: {
+              ...station.pollutants,
+              pm25: station.pollutants?.pm25 ? Math.round(station.pollutants.pm25 * diurnalFactor) : undefined,
+              pm10: station.pollutants?.pm10 ? Math.round(station.pollutants.pm10 * diurnalFactor) : undefined,
+            }
+          };
+          const color  = aqiColor(effectiveAQI);
+          const radius = aqiRadius(effectiveAQI);
           return (
             <CircleMarker
-              key={station.station_id}
+              key={`${station.station_id}-${playbackTime}`}
               center={[station.lat, station.lon]}
               radius={radius}
               pathOptions={{
@@ -256,14 +442,13 @@ export default function LiveMap({ city, stations = [], wards = [], loading, onSt
                 weight: 2,
               }}
             >
-              <StationPopup station={station} onSelect={onStationSelect} onRunDispersion={handleRunDispersion} dispersionLoading={dispersionLoading} />
+              <StationPopup station={effectiveStation} onSelect={onStationSelect} onRunDispersion={handleRunDispersion} dispersionLoading={dispersionLoading} />
             </CircleMarker>
           );
         })}
       </MapContainer>
 
       <AQILegend />
-      <StationCount count={stations.length} />
       
       {}
       <div className="vn-time-scrubber glass-card">

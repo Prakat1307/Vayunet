@@ -48,8 +48,8 @@
    ============================================================ */
 .vn-map-station-count {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 12px;
+  right: 60px;
   background: var(--bg-glass);
   backdrop-filter: blur(8px);
   padding: 6px 12px;
@@ -57,7 +57,7 @@
   font-size: 0.85rem;
   font-weight: 500;
   border: 1px solid var(--border-medium);
-  z-index: 500;
+  z-index: 1000;
   color: var(--text-secondary);
 }
 
@@ -229,3 +229,17 @@
 }
 .vn-popup-forecast-btn:hover { background:rgba(56,189,248,0.18); }
 .vn-popup-source { font-size:9px; color:var(--text-muted); text-align:center; }
+
+/* Dark mode styling for Leaflet default controls */
+.leaflet-bar a,
+.leaflet-control-layers {
+  background-color: #0F172A !important;
+  color: #F3F4F6 !important;
+  border-color: #1E293B !important;
+}
+.leaflet-bar a:hover {
+  background-color: #1E293B !important;
+}
+.leaflet-control-layers-toggle {
+  filter: invert(1) hue-rotate(180deg);
+}

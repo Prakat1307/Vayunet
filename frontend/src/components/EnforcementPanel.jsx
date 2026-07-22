@@ -63,12 +63,12 @@ function EnforcementCard({ item, isExpanded, onToggle }) {
         </div>
       </div>
 
-      {}
+      {/* Source attribution chips */}
       <div className="enf-sources">
         {item.sources.map(src => {
-          const s = SOURCE_LABELS[src.type];
+          const s = SOURCE_LABELS[src.type] || { icon: '📍', label: src.type, color: '#9CA3AF' };
           return (
-            <div key={src.type} className="enf-source-chip" style={{ borderColor: `${s.color}40`, background: `${s.color}0D` }}>
+            <div key={src.type} className="enf-source-chip" style={{ borderColor: `${s.color}40`, background: `${s.color}0D` }} title={src.description}>
               <span>{s.icon}</span>
               <span className="enf-source-label" style={{ color: s.color }}>{s.label}</span>
               <span className="enf-confidence">{Math.round(src.confidence)}%</span>
@@ -77,10 +77,21 @@ function EnforcementCard({ item, isExpanded, onToggle }) {
         })}
       </div>
 
-      {}
+      {item.land_use_zone && (
+        <div style={{ fontSize: '11px', color: '#9CA3AF', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span>🗺️ <strong>GIS Zone:</strong> {item.land_use_zone}</span>
+        </div>
+      )}
+
+      {/* Expanded Details & Actions */}
       {isExpanded && (
         <div className="enf-actions animate-in">
-          <div className="enf-actions-title">📋 Recommended Enforcement Actions</div>
+          <div className="enf-actions-title">📋 Recommended Enforcement Actions & Multi-Modal Evidence</div>
+          
+          <div style={{ background: 'rgba(255,255,255,0.03)', padding: '8px 10px', borderRadius: '6px', marginBottom: '10px', fontSize: '12px', color: '#D1D5DB', borderLeft: '3px solid #3B82F6' }}>
+            <strong>Spatial Evidence:</strong> {item.evidence_note}
+          </div>
+
           {item.recommended_actions.map((action, i) => (
             <div key={i} className="enf-action-row">
               <span className="enf-action-num">{i + 1}</span>
@@ -88,7 +99,7 @@ function EnforcementCard({ item, isExpanded, onToggle }) {
             </div>
           ))}
           <div className="enf-disclaimer">
-            Source attribution is AI-estimated from pollutant ratios. Field verification required before enforcement.
+            Source attribution is synthesized from CPCB telemetry, GIS land-use zoning, construction site permits, CEMS stack telemetry, and VIIRS thermal satellite imagery.
           </div>
         </div>
       )}

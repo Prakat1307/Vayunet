@@ -190,37 +190,38 @@ function CityRadarChart({ cityData }) {
 
 export default function CitiesPanel() {
   const [cityData, setCityData]   = useState({ Delhi: [], Mumbai: [], Chennai: [] });
+  const [intelData, setIntelData] = useState(null);
   const [loading, setLoading]     = useState(true);
 
   useEffect(() => {
     let alive = true;
     setLoading(true);
-    Promise.all(
-      CITIES.map(city =>
-        fetch(`/api/stations?city=${city}`)
-          .then(r => r.ok ? r.json() : [])
-          .catch(() => [])
-      )
-    ).then(results => {
+    
+    Promise.all([
+      Promise.all(CITIES.map(city => fetch(`/api/stations?city=${city}`).then(r => r.ok ? r.json() : []).catch(() => []))),
+      fetch('/api/cities/intelligence').then(r => r.ok ? r.json() : null).catch(() => null)
+    ]).then(([stationResults, intelligence]) => {
       if (!alive) return;
       const data = {};
-      CITIES.forEach((city, i) => { data[city] = Array.isArray(results[i]) ? results[i] : []; });
+      CITIES.forEach((city, i) => { data[city] = Array.isArray(stationResults[i]) ? stationResults[i] : []; });
       setCityData(data);
+      setIntelData(intelligence);
       setLoading(false);
     });
+
     return () => { alive = false; };
   }, []);
 
   return (
     <div className="cities-panel">
       <div className="vn-view-header">
-        <h1 className="vn-view-title">🏙️ Multi-City Comparison Dashboard</h1>
+        <h1 className="vn-view-title">🏙️ Multi-City Comparative Intelligence Dashboard</h1>
         <p className="vn-view-subtitle">
-          Real-time AQI comparison across Delhi, Mumbai &amp; Chennai
+          Real-time comparative trends, policy recommendations, intervention effectiveness &amp; compliance leaderboards across 8 urban centers
         </p>
       </div>
 
-      {}
+      {/* City Cards Grid */}
       <div className="cities-grid">
         {CITIES.map(city => (
           <CityAQICard
@@ -232,7 +233,99 @@ export default function CitiesPanel() {
         ))}
       </div>
 
-      {}
+      {/* Cross-City Policy Recommendation Section */}
+      {intelData?.policy_recommendations && (
+        <div style={{ marginBottom: '28px' }}>
+          <div className="cities-chart-title" style={{ fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>🤝 Cross-City Policy Transfer Recommender</span>
+            <span style={{ fontSize: '11px', color: '#10B981', fontWeight: 500 }}>(Proven Interventions from Peer Metros)</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+            {intelData.policy_recommendations.map(rec => (
+              <div key={rec.recommendation_id} className="glass-card" style={{ padding: '14px', borderRadius: '10px', borderLeft: '3px solid #10B981' }}>
+                <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
+                  {rec.source_city} ➔ {rec.target_city} ({rec.target_ward})
+                </div>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: '#F3F4F6', marginBottom: '6px' }}>
+                  {rec.recommended_policy}
+                </div>
+                <div style={{ fontSize: '11px', color: '#9CA3AF', marginBottom: '8px' }}>
+                  <strong>Target Problem:</strong> {rec.problem_area}
+                </div>
+                <div style={{ fontSize: '11px', background: 'rgba(16,185,129,0.1)', color: '#6EE7B7', padding: '6px 8px', borderRadius: '6px' }}>
+                  💡 Expected AQI Drop: <strong>-{rec.expected_aqi_drop_pct}%</strong> ({rec.evidence_base})
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Intervention Effectiveness Ledger & Municipal Compliance Leaderboard */}
+      {!loading && intelData && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '16px', marginBottom: '28px' }}>
+          {/* Intervention Effectiveness Ledger */}
+          <div className="cities-chart-wrap">
+            <div className="cities-chart-title">📊 Pre vs Post Intervention Effectiveness Ledger</div>
+            <table className="cities-table" style={{ fontSize: '12px' }}>
+              <thead>
+                <tr>
+                  <th>City / Ward</th>
+                  <th>Intervention Strategy</th>
+                  <th>Pre / Post AQI</th>
+                  <th>AQI Delta</th>
+                  <th>Pollutant Impact</th>
+                </tr>
+              </thead>
+              <tbody>
+                {intelData.intervention_history.map(item => (
+                  <tr key={item.id}>
+                    <td>
+                      <strong style={{ color: '#E5E7EB' }}>{item.city}</strong><br/>
+                      <span style={{ fontSize: '10px', color: '#9CA3AF' }}>{item.ward}</span>
+                    </td>
+                    <td style={{ maxWidth: '180px' }}>{item.intervention_name}</td>
+                    <td style={{ fontFamily: 'var(--font-mono)' }}>
+                      <span style={{ color: '#EF4444' }}>{Math.round(item.pre_aqi)}</span> ➔ <span style={{ color: '#10B981' }}>{Math.round(item.post_aqi)}</span>
+                    </td>
+                    <td>
+                      <span style={{ color: '#10B981', fontWeight: 700, background: 'rgba(16,185,129,0.1)', padding: '2px 6px', borderRadius: '4px' }}>
+                        -{item.reduction_pct}%
+                      </span>
+                    </td>
+                    <td style={{ color: '#6EE7B7', fontSize: '11px' }}>{item.pollutant_reduced}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Municipal Compliance Leaderboard */}
+          <div className="cities-chart-wrap">
+            <div className="cities-chart-title">🏆 Municipal Compliance Leaderboard</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {intelData.compliance_leaderboard.map(c => (
+                <div key={c.city} style={{ background: 'rgba(255,255,255,0.02)', padding: '8px 10px', borderRadius: '6px', borderLeft: `3px solid ${c.rank <= 2 ? '#10B981' : (c.rank <= 6 ? '#F5C518' : '#EF4444')}` }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 600, color: '#E5E7EB', marginBottom: '4px' }}>
+                    <span>#{c.rank} {c.city}</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', color: c.rank <= 2 ? '#10B981' : '#F5C518' }}>{c.overall_compliance_score} / 100</span>
+                  </div>
+                  <div style={{ width: '100%', height: '5px', background: '#374151', borderRadius: '3px', overflow: 'hidden' }}>
+                    <div style={{ width: `${c.overall_compliance_score}%`, height: '100%', background: c.rank <= 2 ? '#10B981' : (c.rank <= 6 ? '#F5C518' : '#EF4444') }} />
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#9CA3AF', marginTop: '4px' }}>
+                    <span>Const: {c.construction_dust_compliance_pct}%</span>
+                    <span>CEMS: {c.industrial_cems_compliance_pct}%</span>
+                    <span>PUC: {c.traffic_puc_check_compliance_pct}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Comparative Charts */}
       {!loading && (
         <div className="cities-charts">
           <StationsBarChart cityData={cityData} />
@@ -240,7 +333,7 @@ export default function CitiesPanel() {
         </div>
       )}
 
-      {}
+      {/* Detailed Stations Table */}
       {!loading && (
         <div className="cities-table-wrap">
           <div className="cities-chart-title">All Stations — Detailed View</div>

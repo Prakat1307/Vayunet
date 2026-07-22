@@ -79,11 +79,13 @@ const AQI_THRESHOLDS = [
   { value: 400, label: 'Very Poor',   color: '#FF0000' },
 ];
 
-export default function ForecastPanel({ stationId, stationName }) {
+export default function ForecastPanel({ stationId, stationName, city = 'Delhi' }) {
   const [forecast, setForecast] = useState(null);
   const [loading, setLoading] = useState(false);
   const [horizon, setHorizon] = useState(72);
   const [error, setError] = useState(null);
+  const [seasonalData, setSeasonalData] = useState(null);
+  const [trafficData, setTrafficData] = useState(null);
 
   useEffect(() => {
     if (!stationId) return;
@@ -97,6 +99,19 @@ export default function ForecastPanel({ stationId, stationName }) {
       .then(d => { setForecast(d); setLoading(false); })
       .catch(e => { setError(e.message); setLoading(false); });
   }, [stationId, horizon]);
+
+  useEffect(() => {
+    const targetCity = city || 'Delhi';
+    fetch(`/api/calendar/emissions?city=${targetCity}`)
+      .then(r => r.json())
+      .then(d => setSeasonalData(d))
+      .catch(e => console.error("Seasonal calendar fetch error", e));
+
+    fetch(`/api/traffic/forecast?city=${targetCity}&hours=${horizon}`)
+      .then(r => r.json())
+      .then(d => setTrafficData(d))
+      .catch(e => console.error("Traffic forecast fetch error", e));
+  }, [city, horizon]);
 
   if (!stationId) {
     return (
@@ -252,6 +267,40 @@ export default function ForecastPanel({ stationId, stationName }) {
                 />
               </AreaChart>
             </ResponsiveContainer>
+          </div>
+
+          {/* Seasonal Calendar & Traffic Regressor Widgets */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '12px' }}>
+            {/* Seasonal Emission Calendar Card */}
+            <div className="glass-card" style={{ padding: '10px 12px', borderRadius: '8px', fontSize: '12px' }}>
+              <div style={{ fontWeight: 600, color: '#F3F4F6', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span>📅 Seasonal Emission Calendar</span>
+              </div>
+              {seasonalData?.active_events?.length > 0 ? (
+                seasonalData.active_events.map(ev => (
+                  <div key={ev.id} style={{ color: '#F87171', fontSize: '11px', marginTop: '2px' }}>
+                    {ev.icon} <strong>{ev.name}</strong> ({ev.pm25_multiplier}x PM2.5)
+                  </div>
+                ))
+              ) : (
+                <div style={{ color: '#9CA3AF', fontSize: '11px' }}>No active seasonal emission alerts ({seasonalData?.combined_seasonal_multiplier || 1.0}x multiplier)</div>
+              )}
+            </div>
+
+            {/* Traffic Congestion Predictor Card */}
+            <div className="glass-card" style={{ padding: '10px 12px', borderRadius: '8px', fontSize: '12px' }}>
+              <div style={{ fontWeight: 600, color: '#F3F4F6', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span>🚗 Traffic Congestion Predictor</span>
+              </div>
+              {trafficData?.traffic_series?.length > 0 ? (
+                <div style={{ fontSize: '11px', color: '#6EE7B7' }}>
+                  Peak Traffic Index: <strong>{Math.max(...trafficData.traffic_series.map(t => t.traffic_index))} / 100</strong><br/>
+                  NO₂ Traffic Impact: <strong>+{Math.max(...trafficData.traffic_series.map(t => t.no2_emission_impact))} µg/m³</strong>
+                </div>
+              ) : (
+                <div style={{ color: '#9CA3AF', fontSize: '11px' }}>Traffic predictive model active</div>
+              )}
+            </div>
           </div>
 
           <div className="fp-generated-at">

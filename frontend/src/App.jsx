@@ -188,6 +188,7 @@ function MapView({ city, stations, wards, loadingStations }) {
             <ForecastPanel
               stationId={selectedStation?.station_id}
               stationName={selectedStation?.station_name}
+              city={city}
             />
           )}
           {sidePanelTab === 'advisory' && (

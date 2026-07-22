@@ -48,10 +48,12 @@ def _moving_average_forecast(aqi_series: list[float], horizon_hours: int=72, win
         uppers.append(round(val + uncertainty, 1))
     return (preds, lowers, uppers)
 
-def _prophet_forecast(history: list[dict], horizon_hours: int=72, holdout_hours: int=48) -> Optional[dict]:
+def _prophet_forecast(history: list[dict], horizon_hours: int=72, holdout_hours: int=48, city: str="Delhi") -> Optional[dict]:
     if not PROPHET_AVAILABLE:
         return None
     import pandas as pd
+    from models.traffic_model import get_traffic_index
+    from models.seasonal_calendar import get_seasonal_multiplier
     records = []
     for h in history:
         try:
@@ -59,7 +61,14 @@ def _prophet_forecast(history: list[dict], horizon_hours: int=72, holdout_hours:
             aqi = float(h.get('aqi', 0))
             if aqi <= 0:
                 continue
-            records.append({'ds': ts.replace(tzinfo=None), 'y': aqi, 'wind_speed': float(h.get('wind_speed', 2.0)), 'humidity': float(h.get('humidity', 65))})
+            records.append({
+                'ds': ts.replace(tzinfo=None),
+                'y': aqi,
+                'wind_speed': float(h.get('wind_speed', 2.0)),
+                'humidity': float(h.get('humidity', 65)),
+                'traffic_index': get_traffic_index(city, ts),
+                'seasonal_mult': get_seasonal_multiplier(city, ts)
+            })
         except Exception:
             continue
     if len(records) < 10:
@@ -74,8 +83,10 @@ def _prophet_forecast(history: list[dict], horizon_hours: int=72, holdout_hours:
         model = Prophet(changepoint_prior_scale=0.05, seasonality_mode='additive', daily_seasonality=True, weekly_seasonality=True, yearly_seasonality=False, interval_width=0.8)
         model.add_regressor('wind_speed')
         model.add_regressor('humidity')
+        model.add_regressor('traffic_index')
+        model.add_regressor('seasonal_mult')
         model.fit(train_df)
-        holdout_forecast = model.predict(holdout_df[['ds', 'wind_speed', 'humidity']])
+        holdout_forecast = model.predict(holdout_df[['ds', 'wind_speed', 'humidity', 'traffic_index', 'seasonal_mult']])
         actual = holdout_df['y'].tolist()
         predicted = holdout_forecast['yhat'].tolist()
         model_rmse = _rmse(actual, predicted)
@@ -86,7 +97,16 @@ def _prophet_forecast(history: list[dict], horizon_hours: int=72, holdout_hours:
         mean_wind = float(df['wind_speed'].mean())
         mean_humidity = float(df['humidity'].mean())
         last_ts = df['ds'].iloc[-1]
-        future_rows = [{'ds': last_ts + timedelta(hours=i + 1), 'wind_speed': mean_wind, 'humidity': mean_humidity} for i in range(horizon_hours)]
+        future_rows = []
+        for i in range(horizon_hours):
+            fut_ts = last_ts + timedelta(hours=i + 1)
+            future_rows.append({
+                'ds': fut_ts,
+                'wind_speed': mean_wind,
+                'humidity': mean_humidity,
+                'traffic_index': get_traffic_index(city, fut_ts),
+                'seasonal_mult': get_seasonal_multiplier(city, fut_ts)
+            })
         future_df = pd.DataFrame(future_rows)
         forecast = model.predict(future_df)
         return {'points': [{'timestamp': row['ds'].replace(tzinfo=timezone.utc).isoformat() if hasattr(row['ds'], 'replace') else str(row['ds']), 'predicted_aqi': round(max(0.0, float(row['yhat'])), 1), 'lower_bound': round(max(0.0, float(row['yhat_lower'])), 1), 'upper_bound': round(max(0.0, float(row['yhat_upper'])), 1)} for _, row in forecast.iterrows()], 'evaluation': {'rmse': round(model_rmse, 2), 'baseline_rmse': round(baseline_rmse, 2), 'improvement_pct': improvement}, 'model': 'prophet'}
@@ -94,9 +114,9 @@ def _prophet_forecast(history: list[dict], horizon_hours: int=72, holdout_hours:
         logger.error('Prophet training failed: %s', e)
         return None
 
-def generate_forecast(station_id: str, history: list[dict], horizon_hours: int=72) -> dict:
+def generate_forecast(station_id: str, history: list[dict], horizon_hours: int=72, city: str="Delhi") -> dict:
     now = datetime.now(timezone.utc)
-    prophet_result = _prophet_forecast(history, horizon_hours=horizon_hours)
+    prophet_result = _prophet_forecast(history, horizon_hours=horizon_hours, city=city)
     if prophet_result:
         return {'station_id': station_id, 'generated_at': now.isoformat(), 'model': 'prophet', 'horizon_hours': horizon_hours, 'points': prophet_result['points'], 'evaluation': prophet_result['evaluation']}
     logger.info('Using moving-average fallback for %s', station_id)

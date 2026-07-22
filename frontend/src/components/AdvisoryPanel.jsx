@@ -77,6 +77,9 @@ export default function AdvisoryPanel({ city }) {
   const [wards, setWards] = useState([]);
   const [selectedWard, setSelectedWard] = useState(null);
   const [advisory, setAdvisory] = useState(null);
+  const [vulnerabilityData, setVulnerabilityData] = useState(null);
+  const [broadcastData, setBroadcastData] = useState(null);
+  const [activeChannel, setActiveChannel] = useState('mobile_push');
   const [language, setLanguage] = useState('en');
   const [apiLang, setApiLang] = useState('ta'); // language sent to backend
   const [loading, setLoading] = useState(false);
@@ -132,6 +135,8 @@ export default function AdvisoryPanel({ city }) {
     if (!selectedWard) return;
     setGenerating(true);
     setError(null);
+
+    // Fetch health advisory text
     fetch(`/api/advisory/${selectedWard.ward_id}?language=${apiLang}`)
       .then(r => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -139,6 +144,18 @@ export default function AdvisoryPanel({ city }) {
       })
       .then(d => { setAdvisory(d); setGenerating(false); })
       .catch(e => { setError(e.message); setGenerating(false); });
+
+    // Fetch ward vulnerability census
+    fetch(`/api/vulnerability/ward?ward_id=${selectedWard.ward_id}&aqi=${selectedWard.avg_aqi || 180}`)
+      .then(r => r.json())
+      .then(d => setVulnerabilityData(d))
+      .catch(e => console.error("Vulnerability fetch failed", e));
+
+    // Fetch multi-channel broadcast dissemination payload
+    fetch(`/api/advisory/broadcast?ward_id=${selectedWard.ward_id}&language=${apiLang}`)
+      .then(r => r.json())
+      .then(d => setBroadcastData(d))
+      .catch(e => console.error("Broadcast fetch failed", e));
   }, [selectedWard?.ward_id, apiLang]);
 
   const handleLangToggle = (code) => {
@@ -225,10 +242,9 @@ export default function AdvisoryPanel({ city }) {
             </div>
           )}
 
-          {}
           <ContextFlags flags={advisory?.context_flags || selectedWard?.context_flags} />
 
-          {}
+          {/* Advisory Text */}
           <div className="ac-advisory-text">
             {generating ? (
               <div className="ac-generating">
@@ -246,7 +262,6 @@ export default function AdvisoryPanel({ city }) {
             )}
           </div>
 
-          {}
           <div className="ac-grounding">
             <span className="ac-grounding-icon">⚡</span>
             <span>Generated in real-time via Groq Llama 3.3 Multi-lingual Generation</span>
@@ -254,7 +269,113 @@ export default function AdvisoryPanel({ city }) {
         </div>
       )}
 
-      {}
+      {/* Ward Population Vulnerability Census Breakdown */}
+      {vulnerabilityData && (
+        <div className="glass-card" style={{ padding: '14px', borderRadius: '12px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: '#F3F4F6', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              👥 Ward Population Vulnerability Census
+            </span>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: vulnerabilityData.vulnerability_score > 70 ? '#EF4444' : '#F5C518', background: 'rgba(239,68,68,0.1)', padding: '2px 8px', borderRadius: '4px' }}>
+              Score: {vulnerabilityData.vulnerability_score} / 100 ({vulnerabilityData.risk_category})
+            </span>
+          </div>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '8px' }}>
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '8px', borderRadius: '6px', textAlign: 'center' }}>
+              <div style={{ fontSize: '10px', color: '#9CA3AF' }}>Senior Citizens (65+)</div>
+              <div style={{ fontSize: '15px', fontWeight: 700, color: '#F3F4F6', fontFamily: 'var(--font-mono)' }}>
+                {vulnerabilityData.demographics.elderly_65plus.toLocaleString()}
+              </div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '8px', borderRadius: '6px', textAlign: 'center' }}>
+              <div style={{ fontSize: '10px', color: '#9CA3AF' }}>School Children</div>
+              <div style={{ fontSize: '15px', fontWeight: '700', color: '#F3F4F6', fontFamily: 'var(--font-mono)' }}>
+                {vulnerabilityData.demographics.school_children.toLocaleString()}
+              </div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '8px', borderRadius: '6px', textAlign: 'center' }}>
+              <div style={{ fontSize: '10px', color: '#9CA3AF' }}>Outdoor Workers</div>
+              <div style={{ fontSize: '15px', fontWeight: 700, color: '#F3F4F6', fontFamily: 'var(--font-mono)' }}>
+                {vulnerabilityData.demographics.outdoor_workers.toLocaleString()}
+              </div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '8px', borderRadius: '6px', textAlign: 'center' }}>
+              <div style={{ fontSize: '10px', color: '#9CA3AF' }}>Hospital Beds</div>
+              <div style={{ fontSize: '15px', fontWeight: 700, color: '#6EE7B7', fontFamily: 'var(--font-mono)' }}>
+                {vulnerabilityData.demographics.hospital_beds.toLocaleString()}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Multi-Channel Push Dissemination Simulator */}
+      {broadcastData && (
+        <div className="glass-card" style={{ padding: '14px', borderRadius: '12px' }}>
+          <div style={{ fontSize: '13px', fontWeight: 700, color: '#F3F4F6', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span>📡 Multi-Channel Dissemination Broadcast Simulator</span>
+            <span style={{ fontSize: '10px', color: '#10B981', background: 'rgba(16,185,129,0.1)', padding: '2px 6px', borderRadius: '4px' }}>Live Automated Channels</span>
+          </div>
+
+          <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
+            {['mobile_push', 'vms_display', 'ivr_voice_script'].map(channelKey => (
+              <button
+                key={channelKey}
+                onClick={() => setActiveChannel(channelKey)}
+                style={{
+                  flex: 1,
+                  padding: '6px 8px',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  borderRadius: '6px',
+                  border: '1px solid',
+                  borderColor: activeChannel === channelKey ? '#3B82F6' : '#374151',
+                  background: activeChannel === channelKey ? 'rgba(59,130,246,0.2)' : 'rgba(255,255,255,0.03)',
+                  color: activeChannel === channelKey ? '#60A5FA' : '#9CA3AF'
+                }}
+              >
+                {channelKey === 'mobile_push' && '📱 Mobile Push'}
+                {channelKey === 'vms_display' && '📺 Roadside VMS'}
+                {channelKey === 'ivr_voice_script' && '📞 IVR Voice Call'}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ background: '#0F172A', padding: '12px', borderRadius: '8px', border: '1px solid #1E293B' }}>
+            {activeChannel === 'mobile_push' && (
+              <div>
+                <div style={{ fontSize: '11px', color: '#3B82F6', fontWeight: 700, marginBottom: '2px' }}>
+                  {broadcastData.channels.mobile_push.title}
+                </div>
+                <div style={{ fontSize: '12px', color: '#E2E8F0', lineHeight: 1.5 }}>
+                  {broadcastData.channels.mobile_push.body}
+                </div>
+                <div style={{ fontSize: '10px', color: '#10B981', marginTop: '6px', fontWeight: 600 }}>
+                  CTA: {broadcastData.channels.mobile_push.action_label}
+                </div>
+              </div>
+            )}
+
+            {activeChannel === 'vms_display' && (
+              <div style={{ background: broadcastData.channels.vms_display.bg_color, color: '#FFF', padding: '10px', borderRadius: '6px', fontFamily: 'monospace', fontWeight: 700, textAlign: 'center' }}>
+                <div style={{ fontSize: '14px', letterSpacing: '1px' }}>{broadcastData.channels.vms_display.line1}</div>
+                <div style={{ fontSize: '12px', marginTop: '4px', color: '#FDE047' }}>{broadcastData.channels.vms_display.line2}</div>
+              </div>
+            )}
+
+            {activeChannel === 'ivr_voice_script' && (
+              <div style={{ fontSize: '12px', color: '#E2E8F0', lineHeight: 1.6 }}>
+                <div style={{ color: '#F5C518', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>
+                  📞 {broadcastData.channels.ivr_voice_script.call_greeting}
+                </div>
+                <div>"{broadcastData.channels.ivr_voice_script.voice_transcript}"</div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {wards.length > 0 && (
         <div className="ward-summary">
           <div className="ap-section-label">All Wards — {city || 'All Cities'}</div>
