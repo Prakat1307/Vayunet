@@ -46,7 +46,7 @@ Citizens don't just need to know what the air was like yesterday; they need **hy
 
 - **Cuts data discovery time to zero:** The **Live AQI Map** plots verified CPCB station data directly onto an interactive, color-coded map, eliminating the need to parse raw government tables.
 - **Reduces dangerous exposure risk:** The **Forecast Agent** uses Prophet + weather regressors to give citizens a reliable 72-hour heads-up on impending pollution spikes.
-- **Democratizes health intelligence:** The **Advisory Agent** uses Gemini to translate abstract AQI metrics into clear, localized health advice in the user's native language, grounded strictly in verified data.
+- **Democratizes health intelligence:** The **Advisory Agent** uses Llama to translate abstract AQI metrics into clear, localized health advice in the user's native language, grounded strictly in verified data.
 
 ---
 
@@ -80,7 +80,7 @@ graph TD
     %% AI & Models
     subgraph AI & Prediction Agents
         M1[Forecast Agent<br>Prophet + Regressors]
-        M2[Advisory Agent<br>Gemini AI]
+        M2[Advisory Agent<br>Llama AI]
     end
 
     %% Backend API
@@ -118,7 +118,7 @@ graph TD
 ## 🧠 Why This Was Hard
 
 1. **Constraining the LLM against Hallucinations:** It is trivial to ask an LLM about air quality. It is genuinely difficult to force an LLM to *only* use real-time government AQI metrics without hallucinating numbers. We built a strict JSON-grounded prompt pipeline and a deterministic template fallback to guarantee 100% advisory safety.
-2. **Network Resilience (The Hackathon WiFi Problem):** Live API calls fail. We engineered an automatic SQLite caching layer seeded with 72 hours of realistic data for major cities. If an external API drops, the app degrades gracefully, showing a "Cached" badge rather than breaking the UI.
+2. **Third-Party API Resilience:** Government data portals and external APIs can be slow or experience downtime. We engineered an automatic SQLite caching layer seeded with 72 hours of realistic fallback data. If an external API drops, the app degrades gracefully, showing a "Cached" badge rather than breaking the UI.
 
 ---
 
@@ -129,7 +129,7 @@ graph TD
 | **FastAPI** | Backend API | Unmatched async performance for parallel external API fetching. |
 | **React + Leaflet** | Frontend & Map | Granular control over heavy geospatial rendering and component state. |
 | **Prophet** | Forecasting Model | Highly robust to missing time-series data compared to deep learning models. |
-| **Google Gemini** | Advisory Agent | Superior multi-lingual reasoning for plain-language translations. |
+| **Meta Llama** | Advisory Agent | Powerful, open-source multi-lingual reasoning for plain-language translations. |
 | **SQLite** | Caching Layer | Zero-config, lightweight persistence for our offline fallback mode. |
 
 ---
@@ -143,7 +143,7 @@ graph TD
 git clone https://github.com/Prakat1307/Vayunet.git
 cd Vayunet/vayunet
 cp .env.example .env
-# Edit .env and paste your API keys (WAQI, Gemini, OpenWeather, OpenAQ, Data.gov)
+# Edit .env and paste your API keys (WAQI, Llama API, OpenWeather, OpenAQ, Data.gov)
 ```
 
 **2. One-Command Run (Windows)**
